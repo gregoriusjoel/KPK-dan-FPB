@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Berburu KPK & FPB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#65d6ff,#6c63ff);min-height:100vh;color:#222}
+.wrap{max-width:1150px;margin:auto;padding:18px}.hero{background:#fff;border-radius:24px;padding:18px;text-align:center;box-shadow:0 8px 25px #0003}.hero h1{margin:0;color:#6420a5;font-size:clamp(28px,5vw,48px)}.hero p{margin:8px 0 0;font-weight:bold}
+.panel{background:#fff;border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 6px 18px #0002}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.inputs label{font-weight:bold;display:block;margin-bottom:6px}.inputs input{width:100%;padding:13px;border:3px solid #b7c7ff;border-radius:12px;font-size:20px;text-align:center}
+.buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:13px;padding:13px 24px;color:#fff;font-weight:bold;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #0003}.kpk{background:#e53935}.fpb{background:#1565c0}.reset{background:#43a047}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.stat{background:#fff;border-radius:14px;padding:10px;text-align:center;box-shadow:0 4px 12px #0002}.stat b{display:block;font-size:24px;color:#6420a5}
+.game{display:grid;grid-template-columns:170px 1fr 170px;gap:12px;margin-top:14px}.side{background:#fff;border-radius:20px;padding:12px;text-align:center;box-shadow:0 6px 18px #0002}.side h3{margin:5px}.env{width:125px;height:90px;border-radius:12px;margin:15px auto;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:21px;position:relative;cursor:grab;box-shadow:0 7px 12px #0004;user-select:none;touch-action:none;z-index:20}.env.dragging{position:fixed!important;margin:0!important;z-index:9999!important;pointer-events:none;transform:translate(-50%,-50%) scale(1.08) rotate(3deg);opacity:.92}.env:before{content:"";position:absolute;top:0;left:0;border-left:62px solid transparent;border-right:62px solid transparent;border-top:43px solid #ffffff55}.red{background:#d32f2f}.blue{background:#1565c0}.env span{z-index:2}.where{font-size:14px;font-weight:bold;min-height:34px}
+.boardbox{background:#fff;border-radius:20px;padding:12px;box-shadow:0 6px 18px #0002}.title{text-align:center;font-weight:bold;color:#54209a;font-size:20px;margin:5px 0 10px}.legend{text-align:center;font-size:13px;margin-bottom:8px}.board{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.cell{aspect-ratio:1;border:2px solid #d9d9d9;border-radius:8px;background:#f7f7f7;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:clamp(12px,2vw,18px);position:relative;cursor:pointer;transition:.15s}.cell:hover{transform:scale(1.05)}.a,.b{background:#f7f7f7;border-color:#d9d9d9}.both{background:linear-gradient(135deg,#e040fb,#673ab7);color:#fff;border-color:#4a148c;animation:pulse .8s infinite}.marks{position:absolute;top:2px;right:4px;font-size:17px;font-weight:900;line-height:1;text-shadow:0 1px 2px #0004}.markA{color:#d32f2f}.markB{color:#1565c0}.msg{margin-top:10px;padding:13px;border-radius:14px;text-align:center;font-weight:bold;background:#fff8c5;border:2px solid #f5c400;min-height:48px}.ok{background:#e8f5e9;border-color:#43a047;color:#1b5e20}.bad{background:#ffebee;border-color:#e53935;color:#b71c1c}.result{display:none;text-align:center;background:#fff3a8;border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 6px 18px #0002}.result .big{font-size:42px;font-weight:bold;color:#6a1b9a}.how{line-height:1.6}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 20px #e040fb}}
+@media(max-width:800px){.game{grid-template-columns:1fr}.side{position:static}.env{display:inline-flex;margin:8px}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.inputs{grid-template-columns:1fr}.board{gap:3px}.cell{border-width:1px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero"><h1>🎯 BERBURU KPK & FPB 🎯</h1><p>Game Edukasi Matematika — Seret Amplop dan Temukan Jawabannya!</p></div>
+
+<div class="panel">
+<div class="inputs">
+<div><label>🔴 Angka A</label><input id="A" type="number" min="1" placeholder="Contoh: 3"></div>
+<div><label>🔵 Angka B</label><input id="B" type="number" min="1" placeholder="Contoh: 4"></div>
+</div>
+<div class="buttons">
+<button class="kpk" onclick="start('KPK')">🔴🔵 MULAI KPK</button>
+<button class="fpb" onclick="start('FPB')">🔵🔴 MULAI FPB</button>
+<button class="reset" onclick="resetGame()">🔄 ULANGI</button>
+</div>
+</div>
+
+<div class="stats">
+<div class="stat">Mode<b id="mode">-</b></div>
+<div class="stat">Langkah<b id="steps">0</b></div>
+<div class="stat">Skor<b id="score">0</b></div>
+<div class="stat">Target<b id="target">?</b></div>
+</div>
+
+<div class="game">
+<div class="side"><h3>🔴 Amplop A</h3><div id="envA" class="env red" draggable="true"><span>✉ A</span></div><div class="where" id="whereA">Belum mulai</div></div>
+
+<div class="boardbox">
+<div class="title" id="title">Masukkan angka lalu pilih permainan</div>
+<div class="legend">🔴 A &nbsp; 🔵 B &nbsp; 💜 Pertemuan</div>
+<div id="board" class="board"></div>
+<div id="msg" class="msg">👋 Masukkan dua angka untuk mulai.</div>
+</div>
+
+<div class="side"><h3>🔵 Amplop B</h3><div id="envB" class="env blue" draggable="true"><span>✉ B</span></div><div class="where" id="whereB">Belum mulai</div></div>
+</div>
+
+<div id="result" class="result"><h2>🎉 Hebat!</h2><div id="resultText"></div><div class="big" id="big"></div><p id="explain"></p></div>
+
+<div class="panel how"><h3>📚 Cara Bermain</h3>
+<ol><li>Masukkan Angka A dan Angka B yang berbeda.</li><li>Pilih KPK atau FPB.</li><li>Seret amplop merah dan biru ke kotak angka yang sesuai.</li><li>Untuk KPK, pilih kelipatan masing-masing angka. Pertemuan pertama adalah KPK.</li><li>Untuk FPB, pilih faktor masing-masing angka. Pertemuan terbesar adalah FPB.</li><li>Kotak tempat kedua amplop bertemu akan berubah menjadi 💜.</li></ol></div>
+</div>
+
+<script>
+let A=0,B=0,mode="",KPK=0,FPB=0,posA=null,posB=null,steps=0,score=0,max=100;
+
+const $=id=>document.getElementById(id);
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function lcm(a,b){return Math.abs(a*b)/gcd(a,b)}
+function msg(t,c=""){ $("msg").className="msg "+c; $("msg").textContent=t }
+
+function start(m){
+ A=+$("A").value;B=+$("B").value;
+ if(!Number.isInteger(A)||!Number.isInteger(B)||A<1||B<1){msg("⚠️ Masukkan dua angka bulat positif.","bad");return}
+ if(A===B){msg("⚠️ Angka A dan B harus berbeda.","bad");return}
+ mode=m;KPK=lcm(A,B);FPB=gcd(A,B);posA=posB=null;steps=score=0;
+ $("mode").textContent=mode;$("steps").textContent=0;$("score").textContent=0;$("target").textContent="?";
+ $("whereA").textContent="Seret ke papan";$("whereB").textContent="Seret ke papan";
+ $("result").style.display="none";
+ max=mode==="KPK"?Math.max(100,Math.min(300,KPK+20)):100;
+ $("title").textContent=mode==="KPK"?"🔎 Berburu Kelipatan Persekutuan Terkecil":"🔎 Berburu Faktor Persekutuan Terbesar";
+ msg(mode==="KPK"?"🎯 Cari kelipatan A dan B. Pertemuan pertama adalah KPK!":"🎯 Cari faktor A dan B. Pertemuan terbesar adalah FPB!");
+ build();
+}
+function build(){
+ const board=$("board");board.innerHTML="";
+ for(let n=1;n<=max;n++){
+  const c=document.createElement("div");c.className="cell";c.id="c"+n;c.dataset.n=n;c.textContent=n;
+  // Semua kotak sengaja dibuat sama. Tidak ada petunjuk kelipatan/faktor.
+  c.onclick=()=>drop(current,n);
+  board.appendChild(c);
+ }
+}
+let current=null, dragging=null, offsetX=0, offsetY=0;
+
+function startDrag(who,x,y,source){
+ current=who; dragging=source;
+ const r=source.getBoundingClientRect();
+ offsetX=x-(r.left+r.width/2); offsetY=y-(r.top+r.height/2);
+ source.classList.add("dragging");
+ source.style.left=(x-offsetX)+"px";
+ source.style.top=(y-offsetY)+"px";
+ document.body.style.userSelect="none";
+}
+
+function moveDrag(x,y){
+ if(!dragging)return;
+ dragging.style.left=(x-offsetX)+"px";
+ dragging.style.top=(y-offsetY)+"px";
+
+ document.querySelectorAll(".cell").forEach(c=>{
+   c.style.outline="";
+   c.style.transform="";
+ });
+
+ const el=document.elementFromPoint(x,y);
+ const cell=el && el.closest ? el.closest(".cell") : null;
+
+ if(cell){
+   cell.style.outline=current==="A"
+     ? "4px solid #e53935"
+     : "4px solid #1565c0";
+   cell.style.transform="scale(1.08)";
+ }
+}
+
+function endDrag(x,y){
+ if(!dragging)return;
+ const source=dragging;
+ const el=document.elementFromPoint(x,y);
+ const cell=el && el.closest ? el.closest(".cell") : null;
+ document.querySelectorAll(".cell").forEach(c=>{
+   c.style.outline="";
+   c.style.transform="";
+ });
+ source.classList.remove("dragging");
+ source.style.position="";source.style.left="";source.style.top="";
+ source.style.margin="";source.style.transform="";source.style.opacity="";
+ document.body.style.userSelect="";
+ if(cell) drop(current,+cell.dataset.n);
+ dragging=null;current=null;
+}
+
+["A","B"].forEach(x=>{
+ const e=$("env"+x);
+ e.addEventListener("mousedown",ev=>{
+  if(ev.button!==0)return;
+  ev.preventDefault();startDrag(x,ev.clientX,ev.clientY,e);
+ });
+ e.addEventListener("touchstart",ev=>{
+  ev.preventDefault();const t=ev.touches[0];
+  startDrag(x,t.clientX,t.clientY,e);
+ },{passive:false});
+});
+
+document.addEventListener("mousemove",ev=>{
+ if(dragging){ev.preventDefault();moveDrag(ev.clientX,ev.clientY);}
+});
+document.addEventListener("mouseup",ev=>{
+ if(dragging)endDrag(ev.clientX,ev.clientY);
+});
+document.addEventListener("touchmove",ev=>{
+ if(dragging){ev.preventDefault();const t=ev.touches[0];moveDrag(t.clientX,t.clientY);}
+},{passive:false});
+document.addEventListener("touchend",ev=>{
+ if(dragging){const t=ev.changedTouches[0];endDrag(t.clientX,t.clientY);}
+},{passive:false});
+
+function drop(who,n){
+ if(!mode){msg("⚠️ Pilih KPK atau FPB terlebih dahulu.","bad");return}
+ steps++;$("steps").textContent=steps;
+ if(mode==="KPK"){
+  const ok=who==="A"?n%A===0:n%B===0;
+  if(!ok){msg(`❌ ${n} bukan kelipatan ${who==="A"?A:B}. Coba lagi!`,"bad");return}
+ }else{
+  const ok=who==="A"?A%n===0:B%n===0;
+  if(!ok){msg(`❌ ${n} bukan faktor ${who==="A"?A:B}. Coba lagi!`,"bad");return}
+ }
+ if(who==="A"){posA=n;$("whereA").textContent="Di angka "+n}
+ else {posB=n;$("whereB").textContent="Di angka "+n}
+ score+=10;$("score").textContent=score;
+ mark(n,who);msg(`👍 Benar! Amplop ${who} berada di ${n}.`,"ok");
+ check();
+}
+function mark(n,who){
+ const c=$("c"+n); 
+ if(!c)return;
+
+ // Tandai jejak angka yang sudah didatangi amplop.
+ // A = centang merah, B = centang biru.
+ const m=document.createElement("span");
+ m.className="marks "+(who==="A"?"markA":"markB");
+ m.textContent="✓";
+ m.title=who==="A"?"Jejak Amplop A":"Jejak Amplop B";
+ c.appendChild(m);
+}
+function check(){
+ if(posA===null||posB===null)return;
+ if(posA!==posB){msg("🔎 Belum bertemu. Cari angka yang sama!");return}
+ const n=posA,c=$("c"+n);c.className="cell both";c.innerHTML='<span style="font-size:24px">✓</span><br><b>'+n+"</b>";
+ const target=mode==="KPK"?KPK:FPB;
+ if(n===target){
+  score+=50;$("score").textContent=score;$("target").textContent=target;
+  msg(`🎉 Hebat! Kamu menemukan ${mode} = ${target}!`,"ok");
+  $("result").style.display="block";$("resultText").textContent=`Jawaban untuk ${A} dan ${B}:`;$("big").textContent=`${mode} = ${target}`;
+  $("explain").textContent=mode==="KPK"?`Kelipatan ${A} dan ${B} pertama kali bertemu di ${target}.`:`Faktor persekutuan terbesar dari ${A} dan ${B} adalah ${target}.`;
+ }else{
+  msg(mode==="KPK"?"💜 Bertemu, tetapi bukan pertemuan pertama. Cari yang lebih kecil!":"💜 Bertemu, tetapi masih ada faktor persekutuan yang lebih besar!");posA=posB=null;
+ }
+}
+function resetGame(){
+ $("A").value="";$("B").value="";mode="";posA=posB=null;steps=score=0;
+ $("mode").textContent="-";$("steps").textContent="0";$("score").textContent="0";$("target").textContent="?";
+ $("whereA").textContent="Belum mulai";$("whereB").textContent="Belum mulai";$("title").textContent="Masukkan angka lalu pilih permainan";
+ $("board").innerHTML="";$("result").style.display="none";msg("👋 Masukkan dua angka untuk mulai.");
+}
+resetGame();
+</script>
+</body>
+</html>
