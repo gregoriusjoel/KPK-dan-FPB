@@ -94,7 +94,19 @@ export function useGame({ defaultA = 4, defaultB = 6, defaultMode = "KPK", isLev
     if (!isValid) {
       sound.playWrong();
       setMistakes((prev) => prev + 1);
-      setLives((prev) => Math.max(0, prev - 1));
+
+      setLives((prevLives) => {
+        const nextLives = prevLives - 1;
+        if (nextLives <= 0) {
+          setStatus("failed");
+          setFeedback({
+            text: `😮 Kesempatanmu sudah habis! Ayo mengulang dan coba lagi.`,
+            type: "bad"
+          });
+          return 0;
+        }
+        return nextLives;
+      });
 
       let msgText = "";
       if (mode === "KPK") {
@@ -108,6 +120,7 @@ export function useGame({ defaultA = 4, defaultB = 6, defaultMode = "KPK", isLev
       setFeedback({ text: msgText, type: "bad" });
       return;
     }
+
 
     // Valid placement
     sound.playCorrect();

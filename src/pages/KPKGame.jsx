@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { kpkLevels } from '../data/kpkLevels';
 import { useGame } from '../hooks/useGame';
@@ -8,6 +8,7 @@ import { NumberBoard } from '../components/game/NumberBoard';
 import { ScoreBoard } from '../components/game/ScoreBoard';
 import { FeedbackMessage } from '../components/game/FeedbackMessage';
 import { HintCard } from '../components/game/HintCard';
+import { GameOverModal } from '../components/game/GameOverModal';
 import { Result } from './Result';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { sound } from '../utils/sound';
@@ -28,6 +29,11 @@ export const KPKGame = () => {
   });
 
   const [selectedEnvelope, setSelectedEnvelope] = useState(null);
+
+  // Sync game board when level changes
+  useEffect(() => {
+    game.startGame(currentLevel.a, currentLevel.b, "KPK");
+  }, [currentLevel.id]);
 
   const handleCellClick = (n) => {
     if (selectedEnvelope) {
@@ -138,12 +144,29 @@ export const KPKGame = () => {
           levelId={currentLevel.id}
           hasNextLevel={currentLevel.id < kpkLevels.length}
           onNextLevel={() => {
-            navigate(`/play/kpk/${currentLevel.id + 1}`);
+            const nextLevelObj = kpkLevels.find(l => l.id === currentLevel.id + 1);
+            if (nextLevelObj) {
+              navigate(`/play/kpk/${nextLevelObj.id}`);
+              game.startGame(nextLevelObj.a, nextLevelObj.b, "KPK");
+            }
           }}
           onReplay={() => game.startGame(currentLevel.a, currentLevel.b, "KPK")}
           onLevelComplete={handleLevelWin}
         />
       )}
+
+
+      {/* Game Over Modal when lives are exhausted */}
+      {game.status === "failed" && (
+        <GameOverModal
+          mode="KPK"
+          numberA={game.numberA}
+          numberB={game.numberB}
+          steps={game.steps}
+          onReplay={() => game.startGame(currentLevel.a, currentLevel.b, "KPK")}
+        />
+      )}
     </div>
   );
 };
+

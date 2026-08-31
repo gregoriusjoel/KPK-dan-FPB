@@ -7,6 +7,7 @@ import { NumberBoard } from '../components/game/NumberBoard';
 import { ScoreBoard } from '../components/game/ScoreBoard';
 import { FeedbackMessage } from '../components/game/FeedbackMessage';
 import { HintCard } from '../components/game/HintCard';
+import { GameOverModal } from '../components/game/GameOverModal';
 import { Result } from './Result';
 import { Button } from '../components/common/Button';
 import { ArrowLeft, Dices, Play } from 'lucide-react';
@@ -179,6 +180,18 @@ export const CustomGame = () => {
           onReplay={() => handleStartCustom(game.mode)}
         />
       )}
+
+      {/* Game Over Modal when lives are exhausted */}
+      {game.status === "failed" && (
+        <GameOverModal
+          mode={game.mode}
+          numberA={game.numberA}
+          numberB={game.numberB}
+          steps={game.steps}
+          onReplay={() => handleStartCustom(game.mode)}
+        />
+      )}
     </div>
   );
 };
+

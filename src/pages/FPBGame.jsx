@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { fpbLevels } from '../data/fpbLevels';
 import { useGame } from '../hooks/useGame';
@@ -8,6 +8,7 @@ import { NumberBoard } from '../components/game/NumberBoard';
 import { ScoreBoard } from '../components/game/ScoreBoard';
 import { FeedbackMessage } from '../components/game/FeedbackMessage';
 import { HintCard } from '../components/game/HintCard';
+import { GameOverModal } from '../components/game/GameOverModal';
 import { Result } from './Result';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { sound } from '../utils/sound';
@@ -28,6 +29,11 @@ export const FPBGame = () => {
   });
 
   const [selectedEnvelope, setSelectedEnvelope] = useState(null);
+
+  // Sync game board when level changes
+  useEffect(() => {
+    game.startGame(currentLevel.a, currentLevel.b, "FPB");
+  }, [currentLevel.id]);
 
   const handleCellClick = (n) => {
     if (selectedEnvelope) {
@@ -135,12 +141,29 @@ export const FPBGame = () => {
           levelId={currentLevel.id}
           hasNextLevel={currentLevel.id < fpbLevels.length}
           onNextLevel={() => {
-            navigate(`/play/fpb/${currentLevel.id + 1}`);
+            const nextLevelObj = fpbLevels.find(l => l.id === currentLevel.id + 1);
+            if (nextLevelObj) {
+              navigate(`/play/fpb/${nextLevelObj.id}`);
+              game.startGame(nextLevelObj.a, nextLevelObj.b, "FPB");
+            }
           }}
           onReplay={() => game.startGame(currentLevel.a, currentLevel.b, "FPB")}
           onLevelComplete={handleLevelWin}
         />
       )}
+
+
+      {/* Game Over Modal when lives are exhausted */}
+      {game.status === "failed" && (
+        <GameOverModal
+          mode="FPB"
+          numberA={game.numberA}
+          numberB={game.numberB}
+          steps={game.steps}
+          onReplay={() => game.startGame(currentLevel.a, currentLevel.b, "FPB")}
+        />
+      )}
     </div>
   );
 };
+
