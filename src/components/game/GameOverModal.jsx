@@ -25,18 +25,19 @@ export const GameOverModal = ({
   };
 
   return ReactDOM.createPortal(
-    <div className="fixed -inset-10 z-[9999] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md overflow-y-auto">
-      <div className="bg-white rounded-3xl p-6 md:p-8 max-w-lg w-full border-4 border-rose-400 shadow-2xl space-y-6 text-center animate-in zoom-in-95 duration-200 my-auto">
+    <div className="fixed inset-0 z-[9999] bg-slate-900/80 backdrop-blur-md overflow-y-auto p-4 sm:p-6 py-6 sm:py-8 flex justify-center items-start sm:items-center">
+      <div className="bg-white rounded-3xl p-4 sm:p-6 md:p-8 max-w-lg w-full border-4 border-rose-400 shadow-2xl space-y-4 sm:space-y-6 text-center animate-in zoom-in-95 duration-200 my-auto">
         {/* Header Emoji */}
-        <div className="space-y-2">
-          <div className="text-5xl animate-bounce">😮</div>
-          <h2 className="text-3xl font-black text-rose-600">
+        <div className="space-y-1.5 sm:space-y-2">
+          <div className="text-4xl sm:text-5xl animate-bounce">😮</div>
+          <h2 className="text-2xl sm:text-3xl font-black text-rose-600">
             KESEMPATAN HABIS!
           </h2>
-          <p className="text-slate-600 font-extrabold text-sm md:text-base">
+          <p className="text-slate-600 font-extrabold text-xs sm:text-sm md:text-base">
             Jangan khawatir, gagal adalah bagian dari belajar! Kamu bisa mencoba lagi.
           </p>
         </div>
+
 
         {/* Level Info Banner */}
         <div className="bg-rose-50 border-2 border-rose-200 p-4 rounded-2xl space-y-1 text-center">

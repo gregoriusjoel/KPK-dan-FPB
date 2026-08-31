@@ -8,13 +8,14 @@ export const Modal = ({ isOpen, onClose, title, children, maxWidth = "max-w-lg" 
 
   return ReactDOM.createPortal(
     <AnimatePresence>
-      <div className="fixed -inset-10 z-[9999] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md overflow-y-auto">
+      <div className="fixed inset-0 z-[9999] bg-slate-900/80 backdrop-blur-md overflow-y-auto p-4 sm:p-6 py-6 sm:py-8 flex justify-center items-start sm:items-center">
         <motion.div
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          className={`bg-white rounded-3xl shadow-2xl border-4 border-slate-100 p-6 w-full ${maxWidth} relative my-auto`}
+          className={`bg-white rounded-3xl shadow-2xl border-4 border-slate-100 p-4 sm:p-6 w-full ${maxWidth} relative my-auto`}
         >
+
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
             <h3 className="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-2">

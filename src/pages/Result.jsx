@@ -51,18 +51,19 @@ export const Result = ({
   const multiplesB = getMultiples(numberB, target + numberB * 2);
 
   return ReactDOM.createPortal(
-    <div className="fixed -inset-10 z-[9999] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md overflow-y-auto">
-      <div className="bg-white rounded-3xl p-6 md:p-8 max-w-xl w-full border-4 border-amber-300 shadow-2xl space-y-6 text-center animate-in zoom-in-95 duration-200 my-auto">
+    <div className="fixed inset-0 z-[9999] bg-slate-900/80 backdrop-blur-md overflow-y-auto p-4 sm:p-6 py-6 sm:py-8 flex justify-center items-start sm:items-center">
+      <div className="bg-white rounded-3xl p-4 sm:p-6 md:p-8 max-w-xl w-full border-4 border-amber-300 shadow-2xl space-y-4 sm:space-y-6 text-center animate-in zoom-in-95 duration-200 my-auto">
         {/* Victory Header */}
-        <div className="space-y-2">
-          <div className="text-5xl animate-bounce">🎉</div>
-          <h2 className="text-3xl font-black text-slate-800">
+        <div className="space-y-1.5 sm:space-y-2">
+          <div className="text-4xl sm:text-5xl animate-bounce">🎉</div>
+          <h2 className="text-2xl sm:text-3xl font-black text-slate-800">
             LEVEL SELESAI!
           </h2>
-          <div className="inline-block px-4 py-1.5 rounded-full bg-amber-400 text-slate-900 font-black text-xl shadow-sm border border-amber-500">
+          <div className="inline-block px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full bg-amber-400 text-slate-900 font-black text-lg sm:text-xl shadow-sm border border-amber-500">
             {mode} dari {numberA} & {numberB} = {target}
           </div>
         </div>
+
 
         {/* Stars */}
         <div className="flex items-center justify-center gap-2">
